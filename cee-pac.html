@@ -1,58 +1,158 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calculateur CEE H3 — PAC air/eau</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prime CEE PAC">
+<meta name="theme-color" content="#1f5f8b">
+<title>Prime CEE PAC</title>
 <style>
-body{font-family:system-ui;max-width:600px;margin:0 auto;padding:16px;background:#f5f5f5;color:#222}
-h1{font-size:1.3rem}h2{font-size:1rem;margin:18px 0 8px}
-.btn{display:inline-block;padding:10px 14px;margin:4px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer;font-size:15px}
-.sel{background:#2e7d32;color:#fff;border-color:#2e7d32}
-input[type=number]{font-size:18px;padding:8px;width:90px;border-radius:8px;border:1px solid #bbb}
-#res{margin-top:24px;padding:16px;border-radius:12px;background:#2e7d32;color:#fff;font-size:1.2rem}
-.note{font-size:.85rem;color:#666;margin-top:6px}
+:root{--bg:#10222e;--card:#1b3140;--txt:#eef3f7;--muted:#9fb3c0;--accent:#4da3d9;--ok:#2ecc71;--line:#34546a;--warn:#e0b04a}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;-webkit-text-size-adjust:100%}
+.wrap{max-width:620px;margin:0 auto;padding:14px;padding-bottom:40px}
+h1{font-size:22px;margin:6px 0 4px;color:var(--accent)}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+h2{font-size:18px;margin:0 0 10px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+label.lbl{display:block;font-weight:600;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+button.opt{min-height:58px;border:2px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;font-size:16px;padding:6px;cursor:pointer}
+button.opt.sel{border-color:var(--accent);background:#24506e;font-weight:600}
+button.small{background:none;border:none;color:var(--accent);font-size:15px;padding:6px 0;cursor:pointer;text-decoration:underline}
+input[type=number]{font-size:18px;padding:10px;width:100%;border-radius:10px;border:1px solid var(--line);background:#0d1b26;color:var(--txt)}
+.inrow{display:flex;gap:10px;align-items:center}
+.unit{color:var(--muted)}
+#res{border-radius:14px;padding:16px;margin-bottom:14px;background:#143d28;border:1px solid var(--ok);font-size:20px}
+#res .g{font-size:26px;font-weight:700;color:#7ef0a8}
+.detail{font-size:15px;color:var(--muted);line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 4px;border-bottom:1px solid var(--line)}
+td.v{text-align:right;font-weight:600}
+button.copy{width:100%;min-height:52px;border:none;border-radius:12px;background:var(--ok);color:#08230f;font-size:17px;font-weight:600;cursor:pointer}
+.warn{color:var(--warn);font-size:13px;margin-top:10px}
 </style>
 </head>
 <body>
-<h1>Calculateur CEE — PAC air/eau</h1>
-<p class="note">Fiche BAR-TH-171 · barème du 16/11/2026 · remplacement chaudière charbon/fioul/gaz, maison individuelle</p>
+<div class="wrap">
+<h1>Prime CEE — PAC air/eau</h1>
+<p class="sub">Fiche BAR-TH-171 · barème du 16/11/2026 · remplacement chaudière charbon/fioul/gaz, maison individuelle</p>
 
-<h2>Catégorie de revenus du client</h2>
-<div id="cat"></div>
-<h2>Surface chauffée (m²)</h2>
-<input type="number" id="surf" value="90" min="10" step="10">
-<h2>Zone climatique</h2>
-<div id="zone"></div>
-<h2>ETAS</h2>
-<p class="note">Règle : &lt; 14 kW → ETAS jusqu'à 139 %. 14 kW et plus → ETAS ≥ 140 %. Zubadan → forcer « ≥ 140 % ».</p>
-<div id="etas"></div>
+<div class="card">
+<h2>1. Catégorie de revenus du client</h2>
+<div class="grid2" id="cats"></div>
+</div>
+
+<div class="card">
+<h2>2. Surface chauffée</h2>
+<div class="inrow"><input type="number" id="surf" value="90" min="10" step="5" inputmode="numeric"><span class="unit">m²</span></div>
+</div>
+
+<div class="card">
+<h2>3. Puissance de la PAC</h2>
+<div class="inrow"><input type="number" id="pui" value="11" min="2" step="1" inputmode="decimal"><span class="unit">kW</span></div>
+</div>
+
+<div class="card">
+<h2>4. Zone climatique</h2>
+<div class="grid3" id="zones"></div>
+</div>
+
+<div class="card">
+<h2>5. Prix du MWh cumac</h2>
+<div class="inrow"><input type="number" id="prix" step="1" inputmode="decimal"><span class="unit">€ / MWh cumac (<span id="pcat">—</span>)</span></div>
+<button class="small" id="reset">remettre le prix par défaut</button>
+</div>
+
+<div class="card">
+<h2>6. Tranche ETAS</h2>
+<div class="grid3" id="etas"></div>
+<p class="detail" id="etasHelp"></p>
+</div>
+
 <div id="res"></div>
-<p class="note">Base cumac : 90 900 (ETAS &lt; 140 %) / 109 200 (≥ 140 %). Facteurs surface : ×0,5 (&lt; 70 m²) / ×0,7 (70–90) / ×1 (≥ 90). Zone : H1 ×1,2 / H2 ×1 / H3 ×0,7. Taux très modestes 0,06 €/kWhc ; précarité énergétique et autres ménages 0,039 € (65 %, barème vérifié).</p>
+
+<div class="card">
+<h2>Détail du calcul</h2>
+<p class="detail" id="detail">Renseignez la catégorie, la surface et la puissance.</p>
+</div>
+
+<div class="card">
+<h2>Comparaison des 4 catégories</h2>
+<p class="detail" id="compIntro">Renseignez la surface et la puissance.</p>
+<table id="comp" style="display:none"></table>
+</div>
+
+<button class="copy" id="copy">Copier le récapitulatif</button>
+<p class="warn">Estimation indicative, en attente du barème officiel du financeur.</p>
+</div>
 
 <script>
-const cats=[["Très modestes",0.06],["Précarité énergétique (ex modestes)",0.039],["Autres ménages",0.039]];
-const zones=[["H1 (nord)",1.2],["H2 (centre)",1],["H3 (sud, PACA)",0.7]];
-let S={cat:0,zone:2,etas:null,pui:11};
+const CATS=[
+ {n:"Très modestes",p:60},
+ {n:"Modestes (précarité énergétique)",p:39},
+ {n:"Intermédiaires",p:39},
+ {n:"Supérieurs (autres ménages)",p:39}
+];
+const ZONES=[["H1",1.2],["H2",1],["H3",0.7]];
+let S={cat:0,zone:2,etas:0,prix:null};
 const $=id=>document.getElementById(id);
+const DEF=()=>CATS[S.cat].p;
+
 function facSurf(s){return s<70?0.5:(s<90?0.7:1)}
-function etasAuto(){return S.pui>=14?109200:90900}
+function cumacBase(pui,e){return e===2?109200:(e===1?90900:(pui>=14?109200:90900))}
+function montant(pui,s,z,e,prix){return Math.round(cumacBase(pui,e)*facSurf(s)*ZONES[z][1]*prix)/1000}
+
+function etasLib(e){return e===0?"automatique ("+(+$("pui").value>=14?"140 % et plus":"111 à 139 %")+")":(e===2?"140 % et plus":"111 à 139 %")}
+
+function render(){
+ $("cats").innerHTML=CATS.map((c,i)=>`<button class="opt${S.cat===i?" sel":""}" data-i="${i}">${c.n}</button>`).join("");
+ $("zones").innerHTML=ZONES.map((z,i)=>`<button class="opt${S.zone===i?" sel":""}" data-i="${i}">${z[0]}</button>`).join("");
+ $("etas").innerHTML=`<button class="opt${S.etas===0?" sel":""}" data-e="0">Automatique</button><button class="opt${S.etas===1?" sel":""}" data-e="1">111 à 139 %</button><button class="opt${S.etas===2?" sel":""}" data-e="2">140 % et plus</button>`;
+ $("etasHelp").textContent="Automatique : "+(+$("pui").value>=14?"14 kW et plus = 140 % et plus":"moins de 14 kW = 111 à 139 %")+". Zubadan : forcer 140 % et plus.";
+ $("pcat").textContent=CATS[S.cat].n.split(" ")[0].toLowerCase();
+ if(S.prix===null)S.prix=DEF();
+ $("prix").value=S.prix;
+ [...$("cats").children].forEach(b=>b.onclick=()=>{const old=DEF();S.cat=+b.dataset.i;if(S.prix===old||S.prix===null)S.prix=DEF();render();calc()});
+ [...$("zones").children].forEach(b=>b.onclick=()=>{S.zone=+b.dataset.i;render();calc()});
+ [...$("etas").children].forEach(b=>b.onclick=()=>{S.etas=+b.dataset.e;render();calc()});
+ $("reset").onclick=()=>{S.prix=DEF();render();calc()};
+ $("prix").oninput=()=>{S.prix=+$("prix").value;calc()};
+ $("surf").oninput=calc;$("pui").oninput=()=>{render();calc()};
+}
+
 function calc(){
-  const cumac=S.etas!==null?S.etas:etasAuto();
-  const m=Math.round(cumac*facSurf(+$("surf").value)*zones[S.zone][1]*cats[S.cat][1]*100)/100;
-  const lib=S.etas===109200?"ETAS ≥ 140 %":"ETAS < 140 %";
-  $("res").innerHTML="Prime CEE estimée : <b>"+m.toLocaleString("fr-FR")+" €</b><br><span style='font-size:.85rem'>"
-    +cats[S.cat][0]+" · "+lib+(S.etas===null?" (auto "+S.pui+" kW)":" (forcé)")+"</span>";
+ const s=+$("surf").value||0,pui=+$("pui").value||0,prix=S.prix||0;
+ if(s<=0||pui<=0){$("detail").textContent="Renseignez la catégorie, la surface et la puissance.";return}
+ const m=montant(pui,s,S.zone,S.etas,prix);
+ $("res").innerHTML="Prime CEE estimée : <span class='g'>"+m.toLocaleString("fr-FR")+" €</span>";
+ const cum=cumacBase(pui,S.etas);
+ $("detail").innerHTML="Forfait cumac : <b>"+cum.toLocaleString("fr-FR")+" kWhc</b> (ETAS "+(cum===109200?"≥ 140 %":"< 140 %")+", "+etasLib(S.etas)+")<br>"+
+ "Facteur surface "+s+" m² : <b>×"+facSurf(s)+"</b> ("+(s<70?"moins de 70 m²":(s<90?"70 à 90 m²":"90 m² et plus"))+")<br>"+
+ "Facteur zone "+ZONES[S.zone][0]+" : <b>×"+ZONES[S.zone][1]+"</b><br>"+
+ "Catégorie : <b>"+CATS[S.cat].n+"</b> · prix <b>"+prix+" €/MWh cumac</b><br>"+
+ "Calcul : "+cum.toLocaleString("fr-FR")+" × "+facSurf(s)+" × "+ZONES[S.zone][1]+" × "+prix+" ÷ 1000 = <b>"+m.toLocaleString("fr-FR")+" €</b>";
+ $("compIntro").style.display="none";$("comp").style.display="";
+ $("comp").innerHTML="<tr><td>Très modestes (60 €)</td><td class='v'>"+montant(pui,s,S.zone,S.etas,60).toLocaleString("fr-FR")+" €</td></tr>"+
+ "<tr><td>Modestes (39 €)</td><td class='v'>"+montant(pui,s,S.zone,S.etas,39).toLocaleString("fr-FR")+" €</td></tr>"+
+ "<tr><td>Intermédiaires (39 €)</td><td class='v'>"+montant(pui,s,S.zone,S.etas,39).toLocaleString("fr-FR")+" €</td></tr>"+
+ "<tr><td>Supérieurs (39 €)</td><td class='v'>"+montant(pui,s,S.zone,S.etas,39).toLocaleString("fr-FR")+" €</td></tr>";
 }
-function mk(id,arr,key){
-  $(id).innerHTML=arr.map((v,i)=>`<span class="btn${S[key]===i?" sel":""}" data-i="${i}">${v[0]}</span>`).join("");
-  [...$(id).children].forEach(b=>b.onclick=()=>{S[key]=+b.dataset.i;mk(id,arr,key);calc()});
-}
-mk("cat",cats,"cat");mk("zone",zones,"zone");
-$("etas").innerHTML=`<span class="btn" id="auto">Auto règle 14 kW</span><span class="btn" id="f140">Forcer ETAS ≥ 140 %</span><span class="btn" id="f139">Forcer ETAS &lt; 140 %</span>`;
-const setEtas=v=>{S.etas=v;$("auto").className="btn"+(v===null?" sel":"");$("f140").className="btn"+(v===109200?" sel":"");$("f139").className="btn"+(v===90900?" sel":"");calc()};
-$("auto").onclick=()=>setEtas(null);$("f140").onclick=()=>setEtas(109200);$("f139").onclick=()=>setEtas(90900);
-$("surf").oninput=calc;calc();
+
+$("copy").onclick=async()=>{
+ const s=+$("surf").value,pui=+$("pui").value;
+ const txt="Prime CEE PAC air/eau (BAR-TH-171, barème 16/11/2026)\n"+
+ "Client : "+CATS[S.cat].n+"\nSurface : "+s+" m² · Puissance PAC : "+pui+" kW\n"+
+ "Zone : "+ZONES[S.zone][0]+" · ETAS : "+etasLib(S.etas)+"\n"+
+ "Prix : "+S.prix+" €/MWh cumac\nPrime estimée : "+montant(pui,s,S.zone,S.etas,S.prix)+" €\n"+
+ "Estimation indicative, en attente du barème officiel du financeur.";
+ try{await navigator.clipboard.writeText(txt);$("copy").textContent="Récapitulatif copié ✓";setTimeout(()=>$("copy").textContent="Copier le récapitulatif",2000)}
+ catch(e){alert(txt)}
+};
+
+render();calc();
 </script>
 </body>
 </html>
