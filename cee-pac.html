@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculateur CEE H3 — PAC air/eau</title>
+<style>
+body{font-family:system-ui;max-width:600px;margin:0 auto;padding:16px;background:#f5f5f5;color:#222}
+h1{font-size:1.3rem}h2{font-size:1rem;margin:18px 0 8px}
+.btn{display:inline-block;padding:10px 14px;margin:4px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer;font-size:15px}
+.sel{background:#2e7d32;color:#fff;border-color:#2e7d32}
+input[type=number]{font-size:18px;padding:8px;width:90px;border-radius:8px;border:1px solid #bbb}
+#res{margin-top:24px;padding:16px;border-radius:12px;background:#2e7d32;color:#fff;font-size:1.2rem}
+.note{font-size:.85rem;color:#666;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>Calculateur CEE — PAC air/eau</h1>
+<p class="note">Fiche BAR-TH-171 · barème du 16/11/2026 · remplacement chaudière charbon/fioul/gaz, maison individuelle</p>
+
+<h2>Catégorie de revenus du client</h2>
+<div id="cat"></div>
+<h2>Surface chauffée (m²)</h2>
+<input type="number" id="surf" value="90" min="10" step="10">
+<h2>Zone climatique</h2>
+<div id="zone"></div>
+<h2>ETAS</h2>
+<p class="note">Règle : &lt; 14 kW → ETAS jusqu'à 139 %. 14 kW et plus → ETAS ≥ 140 %. Zubadan → forcer « ≥ 140 % ».</p>
+<div id="etas"></div>
+<div id="res"></div>
+<p class="note">Base cumac : 90 900 (ETAS &lt; 140 %) / 109 200 (≥ 140 %). Facteurs surface : ×0,5 (&lt; 70 m²) / ×0,7 (70–90) / ×1 (≥ 90). Zone : H1 ×1,2 / H2 ×1 / H3 ×0,7. Taux très modestes 0,06 €/kWhc ; précarité énergétique et autres ménages 0,039 € (65 %, barème vérifié).</p>
+
+<script>
+const cats=[["Très modestes",0.06],["Précarité énergétique (ex modestes)",0.039],["Autres ménages",0.039]];
+const zones=[["H1 (nord)",1.2],["H2 (centre)",1],["H3 (sud, PACA)",0.7]];
+let S={cat:0,zone:2,etas:null,pui:11};
+const $=id=>document.getElementById(id);
+function facSurf(s){return s<70?0.5:(s<90?0.7:1)}
+function etasAuto(){return S.pui>=14?109200:90900}
+function calc(){
+  const cumac=S.etas!==null?S.etas:etasAuto();
+  const m=Math.round(cumac*facSurf(+$("surf").value)*zones[S.zone][1]*cats[S.cat][1]*100)/100;
+  const lib=S.etas===109200?"ETAS ≥ 140 %":"ETAS < 140 %";
+  $("res").innerHTML="Prime CEE estimée : <b>"+m.toLocaleString("fr-FR")+" €</b><br><span style='font-size:.85rem'>"
+    +cats[S.cat][0]+" · "+lib+(S.etas===null?" (auto "+S.pui+" kW)":" (forcé)")+"</span>";
+}
+function mk(id,arr,key){
+  $(id).innerHTML=arr.map((v,i)=>`<span class="btn${S[key]===i?" sel":""}" data-i="${i}">${v[0]}</span>`).join("");
+  [...$(id).children].forEach(b=>b.onclick=()=>{S[key]=+b.dataset.i;mk(id,arr,key);calc()});
+}
+mk("cat",cats,"cat");mk("zone",zones,"zone");
+$("etas").innerHTML=`<span class="btn" id="auto">Auto règle 14 kW</span><span class="btn" id="f140">Forcer ETAS ≥ 140 %</span><span class="btn" id="f139">Forcer ETAS &lt; 140 %</span>`;
+const setEtas=v=>{S.etas=v;$("auto").className="btn"+(v===null?" sel":"");$("f140").className="btn"+(v===109200?" sel":"");$("f139").className="btn"+(v===90900?" sel":"");calc()};
+$("auto").onclick=()=>setEtas(null);$("f140").onclick=()=>setEtas(109200);$("f139").onclick=()=>setEtas(90900);
+$("surf").oninput=calc;calc();
+</script>
+</body>
+</html>
