@@ -10,29 +10,35 @@
 <style>
 :root{--bg:#10222e;--card:#1b3140;--txt:#eef3f7;--muted:#9fb3c0;--accent:#4da3d9;--ok:#2ecc71;--line:#34546a;--warn:#e0b04a}
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;-webkit-text-size-adjust:100%}
-.wrap{max-width:620px;margin:0 auto;padding:14px;padding-bottom:40px}
+body{margin:0;padding:14px;padding-bottom:44px;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;-webkit-text-size-adjust:100%}
+.wrap{max-width:620px;margin:0 auto}
 h1{font-size:22px;margin:6px 0 4px;color:var(--accent)}
 .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
 h2{font-size:18px;margin:0 0 10px}
-.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-label.lbl{display:block;font-weight:600;margin-bottom:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+label.lbl{display:block;font-weight:600;margin:10px 0 6px}
+.row{display:flex;gap:12px}.row>div{flex:1;min-width:0}
+input,select{width:100%;font-size:20px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#0d1b26;color:var(--txt);font-family:inherit;min-height:52px}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+.unit{font-size:14px;color:var(--muted);margin-top:4px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-button.opt{min-height:58px;border:2px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;font-size:16px;padding:6px;cursor:pointer}
+button.opt{min-height:56px;border:2px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;font-size:16px;padding:6px;cursor:pointer}
 button.opt.sel{border-color:var(--accent);background:#24506e;font-weight:600}
-button.small{background:none;border:none;color:var(--accent);font-size:15px;padding:6px 0;cursor:pointer;text-decoration:underline}
-input[type=number]{font-size:18px;padding:10px;width:100%;border-radius:10px;border:1px solid var(--line);background:#0d1b26;color:var(--txt)}
-.inrow{display:flex;gap:10px;align-items:center}
-.unit{color:var(--muted)}
-#res{border-radius:14px;padding:16px;margin-bottom:14px;background:#143d28;border:1px solid var(--ok);font-size:20px}
-#res .g{font-size:26px;font-weight:700;color:#7ef0a8}
-.detail{font-size:15px;color:var(--muted);line-height:1.6}
+button.small{background:none;border:none;color:var(--accent);font-size:15px;padding:8px 0 0;cursor:pointer;text-decoration:underline}
+.big{background:var(--accent);color:#fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:12px}
+.big .amount{font-size:46px;font-weight:800;line-height:1.1;margin:4px 0}
+.big .sous{font-size:14px;opacity:.9}
+.catbox{background:#143d28;border:1px solid var(--ok);border-radius:14px;padding:12px;text-align:center;margin-bottom:12px}
+.catbox .nom{font-size:24px;font-weight:800;color:#7ef0a8}
+.catbox .four{font-size:14px;color:var(--muted);margin-top:4px}
+.detail{font-size:15px;color:var(--muted);line-height:1.7}
+.detail b{color:var(--txt)}
 table{width:100%;border-collapse:collapse;font-size:15px}
-td{padding:7px 4px;border-bottom:1px solid var(--line)}
-td.v{text-align:right;font-weight:600}
-button.copy{width:100%;min-height:52px;border:none;border-radius:12px;background:var(--ok);color:#08230f;font-size:17px;font-weight:600;cursor:pointer}
-.warn{color:var(--warn);font-size:13px;margin-top:10px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+tr.cur td{background:#24506e;font-weight:700}
+button.copy{width:100%;min-height:52px;border:none;border-radius:14px;background:var(--ok);color:#08230f;font-size:17px;font-weight:700;cursor:pointer}
+.disclaimer{font-size:14px;text-align:center;color:var(--warn);font-weight:600;margin-top:10px}
 </style>
 </head>
 <body>
@@ -41,118 +47,153 @@ button.copy{width:100%;min-height:52px;border:none;border-radius:12px;background
 <p class="sub">Fiche BAR-TH-171 · barème du 16/11/2026 · remplacement chaudière charbon/fioul/gaz, maison individuelle</p>
 
 <div class="card">
-<h2>1. Catégorie de revenus du client</h2>
-<div class="grid2" id="cats"></div>
+<h2>1. Client</h2>
+<label class="lbl">Revenu fiscal de référence</label>
+<input type="number" id="rfr" placeholder="ex. 25000" inputmode="numeric"><div class="unit">€ (RFR)</div>
+<label class="lbl">Nombre de personnes</label>
+<input type="number" id="nbp" value="2" min="1" step="1" inputmode="numeric">
+<label class="lbl">Département</label>
+<input type="text" id="dept" placeholder="ex. 83" inputmode="numeric">
+<div class="unit" id="deptInfo">La zone climatique et l'Île-de-France se déduisent du département.</div>
 </div>
 
 <div class="card">
-<h2>2. Surface chauffée</h2>
-<div class="inrow"><input type="number" id="surf" value="90" min="10" step="5" inputmode="numeric"><span class="unit">m²</span></div>
+<h2>2. Logement et PAC</h2>
+<div class="row">
+<div><label class="lbl">Surface chauffée</label><input type="number" id="surf" placeholder="ex. 90" min="10" inputmode="numeric"><div class="unit">m²</div></div>
+<div><label class="lbl">Puissance PAC</label><input type="number" id="pui" placeholder="ex. 11" min="2" step="1" inputmode="decimal"><div class="unit">kW</div></div>
+</div>
 </div>
 
 <div class="card">
-<h2>3. Puissance de la PAC</h2>
-<div class="inrow"><input type="number" id="pui" value="11" min="2" step="1" inputmode="decimal"><span class="unit">kW</span></div>
-</div>
-
-<div class="card">
-<h2>4. Zone climatique</h2>
+<h2>3. Zone climatique <span id="zoneAuto" style="font-weight:400;color:var(--muted);font-size:14px"></span></h2>
 <div class="grid3" id="zones"></div>
 </div>
 
 <div class="card">
-<h2>5. Prix du MWh cumac</h2>
-<div class="inrow"><input type="number" id="prix" step="1" inputmode="decimal"><span class="unit">€ / MWh cumac (<span id="pcat">—</span>)</span></div>
+<h2>4. Prix du MWh cumac</h2>
+<div class="row"><div><input type="number" id="prix" step="1" inputmode="decimal"></div></div>
+<div class="unit">€ / MWh cumac — catégorie sélectionnée</div>
+<div class="grid3" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<button class="small" id="save">enregistrer comme prix par défaut</button>
 <button class="small" id="reset">remettre le prix par défaut</button>
+</div>
 </div>
 
 <div class="card">
-<h2>6. Tranche ETAS</h2>
+<h2>5. Tranche ETAS</h2>
 <div class="grid3" id="etas"></div>
 <p class="detail" id="etasHelp"></p>
 </div>
 
-<div id="res"></div>
+<div class="catbox" id="catbox" style="display:none"></div>
+<div class="big" id="res" style="display:none"></div>
 
 <div class="card">
 <h2>Détail du calcul</h2>
-<p class="detail" id="detail">Renseignez la catégorie, la surface et la puissance.</p>
+<p class="detail" id="detail">Saisissez le revenu fiscal, le département, la surface et la puissance.</p>
 </div>
 
 <div class="card">
 <h2>Comparaison des 4 catégories</h2>
-<p class="detail" id="compIntro">Renseignez la surface et la puissance.</p>
+<p class="detail" id="compIntro">Saisissez la surface et la puissance.</p>
 <table id="comp" style="display:none"></table>
 </div>
 
 <button class="copy" id="copy">Copier le récapitulatif</button>
-<p class="warn">Estimation indicative, en attente du barème officiel du financeur.</p>
+<p class="disclaimer">Estimation indicative, en attente du barème officiel du financeur.</p>
 </div>
 
 <script>
+const IDF=["75","77","78","91","92","93","94","95"];
+const ZH1=["01","02","03","05","08","10","14","15","19","21","23","25","27","28","38","39","42","43","45","51","52","54","55","57","58","59","60","61","62","63","67","68","69","70","71","73","74","75","76","77","78","80","87","88","89","90","91","92","93","94","95"];
+const ZH2=["04","07","09","12","16","17","18","22","24","26","29","31","32","33","35","36","37","40","41","44","46","47","48","49","50","53","56","64","65","72","79","81","82","84","85","86"];
+const ZH3=["06","11","13","2A","2B","20","30","34","66","83","971","972","973","974","975X".slice(0,3)=="975"?"976":"976"];
+ZH3.push("976");
+// plafonds RFR 2026 (Anah) : [bleu, jaune, violet] 1-5 pers, increment
+const PLAF_HIDF={bleu:[17363,25393,30540,35676,40835],jaune:[22259,32553,39148,45735,52348],violet:[31185,45842,55196,64550,73907],incB:5151,incJ:6598,incV:9357};
+const PLAF_IDF={bleu:[24031,35270,42357,49455,56580],jaune:[29253,42933,51564,60208,68877],violet:[40851,60051,71846,84562,96817],incB:7116,incJ:8663,incV:12257};
 const CATS=[
- {n:"Très modestes",p:60},
- {n:"Modestes (précarité énergétique)",p:39},
- {n:"Intermédiaires",p:39},
- {n:"Supérieurs (autres ménages)",p:39}
+ {n:"Très modestes",k:"bleu",p:60},
+ {n:"Modestes (précarité énergétique)",k:"jaune",p:39},
+ {n:"Intermédiaires",k:"violet",p:39},
+ {n:"Supérieurs (autres ménages)",k:"rose",p:39}
 ];
 const ZONES=[["H1",1.2],["H2",1],["H3",0.7]];
-let S={cat:0,zone:2,etas:0,prix:null};
+let S={zone:2,cat:null,etas:0,prices:{}};
 const $=id=>document.getElementById(id);
-const DEF=()=>CATS[S.cat].p;
-
+const LS="ceePacPrix";
+try{S.prices=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+function defP(i){return S.prices[i]!==undefined?S.prices[i]:CATS[i].p}
 function facSurf(s){return s<70?0.5:(s<90?0.7:1)}
 function cumacBase(pui,e){return e===2?109200:(e===1?90900:(pui>=14?109200:90900))}
 function montant(pui,s,z,e,prix){return Math.round(cumacBase(pui,e)*facSurf(s)*ZONES[z][1]*prix)/1000}
+function plafond(k,n,idf){const T=idf?PLAF_IDF:PLAF_HIDF;if(k==="rose")return null;if(n<=5)return T[k][n-1];
+ if(k==="bleu")return T.bleu[4]+T.incB*(n-5);if(k==="jaune")return T.jaune[4]+T.incJ*(n-5);return T.violet[4]+T.incV*(n-5)}
+function detectCat(rfr,n,idf){
+ for(const c of CATS){if(c.k==="rose")return 3;const p=plafond(c.k,n,idf);if(rfr<=p)return CATS.indexOf(c)}
+ return 3}
+function deptZone(d){
+ if(ZH3.includes(d))return 2;if(ZH2.includes(d))return 1;if(ZH1.includes(d))return 0;return null}
+function fmt(x){return x.toLocaleString("fr-FR")}
 
-function etasLib(e){return e===0?"automatique ("+(+$("pui").value>=14?"140 % et plus":"111 à 139 %")+")":(e===2?"140 % et plus":"111 à 139 %")}
+function etasLib(e,pui){return e===0?("automatique ("+(pui>=14?"140 % et plus":"111 à 139 %")+")"):(e===2?"140 % et plus":"111 à 139 %")}
 
-function render(){
- $("cats").innerHTML=CATS.map((c,i)=>`<button class="opt${S.cat===i?" sel":""}" data-i="${i}">${c.n}</button>`).join("");
+function renderStatic(){
  $("zones").innerHTML=ZONES.map((z,i)=>`<button class="opt${S.zone===i?" sel":""}" data-i="${i}">${z[0]}</button>`).join("");
  $("etas").innerHTML=`<button class="opt${S.etas===0?" sel":""}" data-e="0">Automatique</button><button class="opt${S.etas===1?" sel":""}" data-e="1">111 à 139 %</button><button class="opt${S.etas===2?" sel":""}" data-e="2">140 % et plus</button>`;
- $("etasHelp").textContent="Automatique : "+(+$("pui").value>=14?"14 kW et plus = 140 % et plus":"moins de 14 kW = 111 à 139 %")+". Zubadan : forcer 140 % et plus.";
- $("pcat").textContent=CATS[S.cat].n.split(" ")[0].toLowerCase();
- if(S.prix===null)S.prix=DEF();
- $("prix").value=S.prix;
- [...$("cats").children].forEach(b=>b.onclick=()=>{const old=DEF();S.cat=+b.dataset.i;if(S.prix===old||S.prix===null)S.prix=DEF();render();calc()});
- [...$("zones").children].forEach(b=>b.onclick=()=>{S.zone=+b.dataset.i;render();calc()});
- [...$("etas").children].forEach(b=>b.onclick=()=>{S.etas=+b.dataset.e;render();calc()});
- $("reset").onclick=()=>{S.prix=DEF();render();calc()};
- $("prix").oninput=()=>{S.prix=+$("prix").value;calc()};
- $("surf").oninput=calc;$("pui").oninput=()=>{render();calc()};
+ [...$("zones").children].forEach(b=>b.onclick=()=>{S.zone=+b.dataset.i;renderStatic();calc()});
+ [...$("etas").children].forEach(b=>b.onclick=()=>{S.etas=+b.dataset.e;renderStatic();calc()});
 }
-
 function calc(){
- const s=+$("surf").value||0,pui=+$("pui").value||0,prix=S.prix||0;
- if(s<=0||pui<=0){$("detail").textContent="Renseignez la catégorie, la surface et la puissance.";return}
+ const rfr=+$("rfr").value||0,n=Math.max(1,+Math.round(+$("nbp").value||1)),d=$("dept").value.trim().toUpperCase();
+ const s=+$("surf").value||0,pui=+$("pui").value||0;
+ const idf=IDF.includes(d);
+ let z=deptZone(d);const manual=z!==null;
+ if(z!==null)S.zone=z;
+ $("zoneAuto").textContent=d?(manual?"(déduit du département "+d+")":""):"";
+ $("deptInfo").textContent=d?(idf?"Département "+d+" : Île-de-France."+(manual?"":""):(manual?"Département "+d+" : hors Île-de-France.":"Département inconnu : choisissez la zone.")):"La zone climatique et l'Île-de-France se déduisent du département.";
+ if(!d)$("deptInfo").textContent="Saisissez le département (ex. 83) pour déduire la zone automatiquement.";
+ renderStatic();
+ if(rfr>0){
+  const ci=detectCat(rfr,n,idf);S.cat=ci;
+  const c=CATS[ci];let four="";
+  if(c.k==="rose"){const v=plafond("violet",n,idf);four="RFR supérieur à "+fmt(v)+" € ("+(idf?"IDF":"hors IDF")+", "+n+" pers.)"}
+  else{const p=plafond(c.k,n,idf);four="RFR jusqu'à "+fmt(p)+" € ("+(idf?"IDF":"hors IDF")+", "+n+" pers.)"}
+  $("catbox").style.display="";$("catbox").innerHTML="<div class='nom'>"+c.n+"</div><div class='four'>"+four+"</div>";
+  if($("prix").dataset.autofill!=="no"){ $("prix").dataset.autofill=""; $("prix").value=defP(ci); $("prix").dataset.autofill=""; }
+ }
+ if(S.cat===null||s<=0||pui<=0){$("detail").textContent="Saisissez le revenu fiscal, le département, la surface et la puissance.";return}
+ const prix=+$("prix").value||0;
  const m=montant(pui,s,S.zone,S.etas,prix);
- $("res").innerHTML="Prime CEE estimée : <span class='g'>"+m.toLocaleString("fr-FR")+" €</span>";
  const cum=cumacBase(pui,S.etas);
- $("detail").innerHTML="Forfait cumac : <b>"+cum.toLocaleString("fr-FR")+" kWhc</b> (ETAS "+(cum===109200?"≥ 140 %":"< 140 %")+", "+etasLib(S.etas)+")<br>"+
- "Facteur surface "+s+" m² : <b>×"+facSurf(s)+"</b> ("+(s<70?"moins de 70 m²":(s<90?"70 à 90 m²":"90 m² et plus"))+")<br>"+
- "Facteur zone "+ZONES[S.zone][0]+" : <b>×"+ZONES[S.zone][1]+"</b><br>"+
- "Catégorie : <b>"+CATS[S.cat].n+"</b> · prix <b>"+prix+" €/MWh cumac</b><br>"+
- "Calcul : "+cum.toLocaleString("fr-FR")+" × "+facSurf(s)+" × "+ZONES[S.zone][1]+" × "+prix+" ÷ 1000 = <b>"+m.toLocaleString("fr-FR")+" €</b>";
+ $("res").style.display="";$("res").innerHTML="<div class='sous'>Prime CEE estimée</div><div class='amount'>"+fmt(m)+" €</div><div class='sous'>"+CATS[S.cat].n+" · zone "+ZONES[S.zone][0]+" · "+s+" m² · "+pui+" kW · ETAS "+etasLib(S.etas,pui)+"</div>";
+ $("detail").innerHTML="Catégorie : <b>"+CATS[S.cat].n+"</b><br>Forfait cumac : <b>"+fmt(cum)+" kWhc</b> (ETAS "+(cum===109200?"≥ 140 %":"< 140 %")+")<br>Facteur surface "+s+" m² : <b>×"+facSurf(s)+"</b><br>Facteur zone "+ZONES[S.zone][0]+" : <b>×"+ZONES[S.zone][1]+"</b><br>Prix : <b>"+prix+" €/MWh cumac</b> (défaut "+defP(S.cat)+" €)<br>Calcul : "+fmt(cum)+" × "+facSurf(s)+" × "+ZONES[S.zone][1]+" × "+prix+" ÷ 1000 = <b>"+fmt(m)+" €</b>";
  $("compIntro").style.display="none";$("comp").style.display="";
- $("comp").innerHTML="<tr><td>Très modestes (60 €)</td><td class='v'>"+montant(pui,s,S.zone,S.etas,60).toLocaleString("fr-FR")+" €</td></tr>"+
- "<tr><td>Modestes (39 €)</td><td class='v'>"+montant(pui,s,S.zone,S.etas,39).toLocaleString("fr-FR")+" €</td></tr>"+
- "<tr><td>Intermédiaires (39 €)</td><td class='v'>"+montant(pui,s,S.zone,S.etas,39).toLocaleString("fr-FR")+" €</td></tr>"+
- "<tr><td>Supérieurs (39 €)</td><td class='v'>"+montant(pui,s,S.zone,S.etas,39).toLocaleString("fr-FR")+" €</td></tr>";
+ let rows="";
+ for(let i=0;i<4;i++){
+  const mp=montant(pui,s,S.zone,S.etas,defP(i));
+  rows+="<tr"+(i===S.cat?" class='cur'":"")+"><td>"+CATS[i].n+" ("+defP(i)+" €)</td><td>"+fmt(mp)+" €</td></tr>";
+ }
+ $("comp").innerHTML="<tr><th>Catégorie</th><th>Prime</th></tr>"+rows;
 }
-
+$("prix").oninput=()=>{$("prix").dataset.autofill="no";calc()};
+$("save").onclick=()=>{if(S.cat===null)return;S.prices[S.cat]=+$("prix").value;localStorage.setItem(LS,JSON.stringify(S.prices));$("save").textContent="prix par défaut enregistré ✓";setTimeout(()=>$("save").textContent="enregistrer comme prix par défaut",2000)};
+$("reset").onclick=()=>{if(S.cat===null)return;delete S.prices[S.cat];localStorage.setItem(LS,JSON.stringify(S.prices));$("prix").dataset.autofill="";calc()};
+["rfr","nbp","dept","surf","pui"].forEach(id=>$(id).oninput=calc);
 $("copy").onclick=async()=>{
- const s=+$("surf").value,pui=+$("pui").value;
+ if(S.cat===null)return;
+ const s=+$("surf").value,pui=+$("pui").value,rfr=+$("rfr").value,n=+$("nbp").value,d=$("dept").value;
  const txt="Prime CEE PAC air/eau (BAR-TH-171, barème 16/11/2026)\n"+
- "Client : "+CATS[S.cat].n+"\nSurface : "+s+" m² · Puissance PAC : "+pui+" kW\n"+
- "Zone : "+ZONES[S.zone][0]+" · ETAS : "+etasLib(S.etas)+"\n"+
- "Prix : "+S.prix+" €/MWh cumac\nPrime estimée : "+montant(pui,s,S.zone,S.etas,S.prix)+" €\n"+
+ "Client : "+CATS[S.cat].n+" (RFR "+fmt(rfr)+" €, "+n+" pers., dép. "+d+")\n"+
+ "Logement : "+s+" m² · PAC "+pui+" kW · zone "+ZONES[S.zone][0]+"\n"+
+ "ETAS : "+etasLib(S.etas,pui)+" · prix "+(+$("prix").value)+" €/MWh cumac\n"+
+ "Prime estimée : "+montant(pui,s,S.zone,S.etas,+$("prix").value||defP(S.cat))+" €\n"+
  "Estimation indicative, en attente du barème officiel du financeur.";
  try{await navigator.clipboard.writeText(txt);$("copy").textContent="Récapitulatif copié ✓";setTimeout(()=>$("copy").textContent="Copier le récapitulatif",2000)}
  catch(e){alert(txt)}
 };
-
-render();calc();
+renderStatic();calc();
 </script>
 </body>
 </html>
