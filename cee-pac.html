@@ -24,7 +24,6 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 button.opt{min-height:56px;border:2px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;font-size:16px;padding:6px;cursor:pointer}
 button.opt.sel{border-color:var(--accent);background:#24506e;font-weight:600}
-button.small{background:none;border:none;color:var(--accent);font-size:15px;padding:8px 0 0;cursor:pointer;text-decoration:underline;text-align:left}
 .big{background:var(--accent);color:#fff;border-radius:16px;padding:16px;text-align:center;margin-bottom:12px}
 .big .amount{font-size:46px;font-weight:800;line-height:1.1;margin:4px 0}
 .big .sous{font-size:14px;opacity:.9}
@@ -39,12 +38,15 @@ td:first-child,th:first-child{text-align:left}
 tr.cur td{background:#24506e;font-weight:700}
 button.copy{width:100%;min-height:52px;border:none;border-radius:14px;background:var(--ok);color:#08230f;font-size:17px;font-weight:700;cursor:pointer}
 .disclaimer{font-size:14px;text-align:center;color:var(--warn);font-weight:600;margin-top:10px}
+.banner{background:#3a2f14;border:1px solid var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;color:#f2d488;margin-bottom:12px}
+.alert{background:#3a1616;border:1px solid #c96a6a;border-radius:12px;padding:12px;font-size:15px;color:#f0b0b0;margin-bottom:12px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Prime CEE — PAC air/eau</h1>
-<p class="sub">Fiche BAR-TH-171 · remplacement chaudière charbon/fioul/gaz, maison individuelle</p>
+<p class="sub">Coup de pouce Chauffage Synerciel · BAR-TH-171 · remplacement chaudière charbon/fioul/gaz, maison individuelle</p>
+<div class="banner">Barème Synerciel valable du <b>11 au 31/12/2026</b> · montants fixes (plus de calcul par prix du MWh cumac) · remplacement PAC par PAC = simple CEE de quelques centaines d'euros seulement.</div>
 
 <div class="card">
 <h2>1. Client</h2>
@@ -60,46 +62,40 @@ button.copy{width:100%;min-height:52px;border:none;border-radius:14px;background
 <div class="card">
 <h2>2. Logement et PAC</h2>
 <div class="row">
-<div><label class="lbl">Surface chauffée</label><input type="number" id="surf" placeholder="ex. 90" min="10" inputmode="numeric"><div class="unit">m²</div></div>
-<div><label class="lbl">Puissance PAC</label><input type="number" id="pui" placeholder="ex. 11" min="2" step="1" inputmode="decimal"><div class="unit">kW</div></div>
+<div><label class="lbl">Surface chauffée</label><input type="number" id="surf" placeholder="ex. 90" min="10" inputmode="numeric"><div class="unit">m² (tranches &lt;70 / 70-89 / ≥90)</div></div>
+<div><label class="lbl">Puissance PAC</label><input type="number" id="pui" placeholder="ex. 11" min="2" step="1" inputmode="decimal"><div class="unit">kW (règle ETAS auto : Zubadan ou ≥14 kW)</div></div>
 </div>
 </div>
 
 <div class="card">
 <h2>3. Zone climatique <span id="zoneAuto" style="font-weight:400;color:var(--muted);font-size:14px"></span></h2>
 <div class="grid3" id="zones"></div>
+<p class="detail" id="zoneWarn" style="display:none;color:var(--warn)"></p>
 </div>
 
 <div class="card">
-<h2>4. Prix du MWh cumac</h2>
-<input type="number" id="prix" step="1" inputmode="decimal">
-<div class="unit">€ / MWh cumac — catégorie sélectionnée</div>
-<button class="small" id="save">enregistrer comme prix par défaut</button>
-<button class="small" id="reset">remettre le prix par défaut</button>
-</div>
-
-<div class="card">
-<h2>5. Tranche ETAS</h2>
+<h2>4. Tranche ETAS</h2>
 <div class="grid3" id="etas"></div>
 <p class="detail" id="etasHelp"></p>
 </div>
 
 <div class="catbox" id="catbox" style="display:none"></div>
 <div class="big" id="res" style="display:none"></div>
+<div class="alert" id="h1alert" style="display:none">Zone <b>H1</b> : les barèmes Synerciel fournis couvrent uniquement les zones <b>H2 et H3</b> (PACA : 84 = H2 ; 13, 30, 34 = H3). Aucun montant disponible pour ce département.</div>
 
 <div class="card">
-<h2>Détail du calcul</h2>
+<h2>Détail</h2>
 <p class="detail" id="detail">Saisissez le revenu fiscal, le département, la surface et la puissance.</p>
 </div>
 
 <div class="card">
 <h2>Comparaison des 4 catégories</h2>
-<p class="detail" id="compIntro">Saisissez la surface et la puissance.</p>
+<p class="detail" id="compIntro">Saisissez la surface, la puissance et le département.</p>
 <table id="comp" style="display:none"></table>
 </div>
 
 <button class="copy" id="copy">Copier le récapitulatif</button>
-<p class="disclaimer">Estimation indicative, en attente du barème officiel du financeur.</p>
+<p class="disclaimer">Barème Synerciel du 11 au 31/12/2026 — dispositif susceptible d'évoluer (zones d'ombre en cours). Ne plus utiliser les anciens montants MaPrimeRénov'.</p>
 </div>
 
 <script>
@@ -110,95 +106,83 @@ const ZH3=["06","11","13","2A","2B","20","30","34","66","83","971","972","973","
 const PLAF_HIDF={bleu:[17363,25393,30540,35676,40835],jaune:[22259,32553,39148,45735,52348],violet:[31185,45842,55196,64550,73907],incB:5151,incJ:6598,incV:9357};
 const PLAF_IDF={bleu:[24031,35270,42357,49455,56580],jaune:[29253,42933,51564,60208,68877],violet:[40851,60051,71846,84562,96817],incB:7116,incJ:8663,incV:12257};
 const CATS=[
- {n:"Très modestes",k:"bleu",coef:5,forfait:358000,plafond:800000,prix:12},
- {n:"Modestes (précarité énergétique)",k:"jaune",coef:3,forfait:358000,plafond:800000,prix:12},
- {n:"Intermédiaires",k:"violet",coef:5,forfait:690000,plafond:null,prix:7},
- {n:"Supérieurs (autres ménages)",k:"rose",coef:5,forfait:0,plafond:null,prix:7}
+ {n:"Très modestes (TMO)",k:"bleu"},
+ {n:"Modestes (MO)",k:"jaune"},
+ {n:"Intermédiaires (INT)",k:"violet"},
+ {n:"Supérieurs (SUP)",k:"rose"}
 ];
-const ZONES=[["H1",1.2],["H2",1],["H3",0.7]];
-let S={zone:2,cat:null,etas:0,prices:{}};
+// Barème fixe Synerciel 11-31/12/2026 : BAR[zone][etasTranche][surfaceTranche][categorie]
+// zone : 0=H2, 1=H3 ; etas : 0 = 111-139 %, 1 = ≥140 % ; surface : 0 = <70, 1 = 70-89, 2 = ≥90 m²
+const BAR=[
+ [ // H2
+  [[7608.25,6426.55,6420.75,1772.55],[8789.95,7135.57,7057.05,2481.57],[10400.00,8199.10,8011.50,3545.10]],
+  [[8203.00,6783.40,6741.00,2129.40],[9622.60,7635.16,7505.40,2981.16],[10400.00,8912.80,8652.00,4258.80]]
+ ],
+ [ // H3
+  [[6721.98,5894.78,5943.52,1240.79],[7549.17,6391.10,6388.94,1737.10],[8789.95,7135.57,7057.05,2481.57]],
+  [[7138.30,6144.58,6167.70,1490.58],[8132.02,6740.81,6702.78,2086.81],[9622.60,7635.16,7505.40,2981.16]]
+ ]
+];
+const ZONES=[["H2",0],["H3",1]];
+let S={zone:0,cat:null,etas:0}; // etas: 0=auto,1=111-139,2=≥140
 const $=id=>document.getElementById(id);
-const LS="ceePacPrix2";
-try{S.prices=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
-function defP(i){return S.prices[i]!==undefined?S.prices[i]:CATS[i].prix}
-function facSurf(s){return s<70?0.5:(s<90?0.7:1)}
-function cumacBase(pui,e){return e===2?109200:(e===1?90900:(pui>=14?109200:90900))}
-function volumeCalc(pui,s,z,ci,prix){
- const c=CATS[ci];
- let v=cumacBase(pui,S.etas)*facSurf(s)*ZONES[z][1]*c.coef+c.forfait;
- let cap=false;
- if(c.plafond&&v>c.plafond){v=c.plafond;cap=true}
- return {v,cap,prime:Math.round(v*prix)/1000,plaf:!!c.plafond};
-}
 function plafond(k,n,idf){const T=idf?PLAF_IDF:PLAF_HIDF;if(k==="rose")return null;if(n<=5)return T[k][n-1];
  if(k==="bleu")return T.bleu[4]+T.incB*(n-5);if(k==="jaune")return T.jaune[4]+T.incJ*(n-5);return T.violet[4]+T.incV*(n-5)}
-function detectCat(rfr,n,idf){
- for(let i=0;i<3;i++){const p=plafond(CATS[i].k,n,idf);if(rfr<=p)return i}
- return 3}
-function deptZone(d){if(ZH3.includes(d))return 2;if(ZH2.includes(d))return 1;if(ZH1.includes(d))return 0;return null}
-function fmt(x){return x.toLocaleString("fr-FR")}
-function etasLib(e,pui){return e===0?("automatique ("+(pui>=14?"140 % et plus":"111 à 139 %")+")"):(e===2?"140 % et plus":"111 à 139 %")}
+function detectCat(rfr,n,idf){for(let i=0;i<3;i++){const p=plafond(CATS[i].k,n,idf);if(rfr<=p)return i}return 3}
+function deptZone(d){if(ZH3.includes(d))return 1;if(ZH2.includes(d))return 0;if(ZH1.includes(d))return -1;return null}
+function fmt(x){return x.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function trSurf(s){return s<70?0:(s<90?1:2)}
+function trEtas(pui){if(S.etas===2)return 1;if(S.etas===1)return 0;return (pui>=14?1:0)}
+function prime(zoneIdx,et,trs,ci){return BAR[zoneIdx][et][trs][ci]}
+function etasLib(e,pui){return e===0?("automatique ("+(pui>=14?"ETAS ≥140 %":"ETAS 111-139 %")+")"):(e===2?"ETAS ≥140 %":"ETAS 111-139 %")}
 function renderStatic(){
  $("zones").innerHTML=ZONES.map((z,i)=>`<button class="opt${S.zone===i?" sel":""}" data-i="${i}">${z[0]}</button>`).join("");
- $("etas").innerHTML=`<button class="opt${S.etas===0?" sel":""}" data-e="0">Automatique</button><button class="opt${S.etas===1?" sel":""}" data-e="1">111 à 139 %</button><button class="opt${S.etas===2?" sel":""}" data-e="2">140 % et plus</button>`;
- $("etasHelp").textContent="Automatique : "+(+$("pui").value>=14?"14 kW et plus = 140 % et plus":"moins de 14 kW = 111 à 139 %")+". Zubadan : forcer 140 % et plus.";
- [...$("zones").children].forEach(b=>b.onclick=()=>{S.zone=+b.dataset.i;renderStatic();calc()});
- [...$("etas").children].forEach(b=>b.onclick=()=>{S.etas=+b.dataset.e;renderStatic();calc()});
+ $("etas").innerHTML=[0,1,2].map(e=>`<button class="opt${S.etas===e?" sel":""}" data-e="${e}">${["Automatique","111-139 %","≥140 %"][e]}</button>`).join("");
+ document.querySelectorAll("#zones button").forEach(b=>b.onclick=()=>{S.zone=+b.dataset.i;renderStatic();calc()});
+ document.querySelectorAll("#etas button").forEach(b=>b.onclick=()=>{S.etas=+b.dataset.e;renderStatic();calc()});
 }
 function calc(){
- const rfr=+$("rfr").value||0,n=Math.max(1,+Math.round(+$("nbp").value||1)),d=$("dept").value.trim().toUpperCase();
- const s=+$("surf").value||0,pui=+$("pui").value||0;
- const idf=IDF.includes(d);
- const z=deptZone(d);
- if(z!==null)S.zone=z;
- $("zoneAuto").textContent=d?(z!==null?"(déduit du département "+d+")":""):"";
- $("deptInfo").textContent=d?(z!==null?("Département "+d+" : "+(idf?"Île-de-France.":"hors Île-de-France.")+" Zone "+ZONES[S.zone][0]+"."):"Département inconnu : choisissez la zone manuellement."):"La zone climatique et l'Île-de-France se déduisent du département.";
- if(rfr>0&&d){
-  const ci=detectCat(rfr,n,idf);S.cat=ci;
-  const c=CATS[ci];let four="";
-  if(c.k==="rose"){const v=plafond("violet",n,idf);four="RFR supérieur à "+fmt(v)+" € ("+(idf?"IDF":"hors IDF")+", "+n+" pers.)"}
-  else{const p=plafond(c.k,n,idf);four="RFR jusqu'à "+fmt(p)+" € ("+(idf?"IDF":"hors IDF")+", "+n+" pers.)"}
-  $("catbox").style.display="";
-  $("catbox").innerHTML="<div class='nom'>"+c.n+"</div><div class='four'>"+four+"</div>";
-  if($("prix").dataset.autofill!=="no"){$("prix").value=defP(ci)}
+ const rfr=+$("rfr").value||0,nbp=+$("nbp").value||1,dept=$("dept").value.trim().padStart(2,"0");
+ const surf=+$("surf").value||0,pui=+$("pui").value||0;
+ const idf=IDF.includes(dept);
+ const dz=dept?deptZone(dept):null;
+ if(dept&&dz!==null&&dz>=0){S.zone=dz;$("zoneAuto").textContent="— déduit du département "+dept}
+ if(dept&&dz===-1){$("zoneAuto").textContent="— département "+dept+" = zone H1"}
+ $("h1alert").style.display=(dz===-1)?"block":"none";
+ $("zoneWarn").style.display="none";
+ if(!dept||dz===null)$("zoneAuto").textContent="";
+ $("etasHelp").textContent="Règle Aziz : seules les Mitsubishi Zubadan ont un ETAS ≥140 %. Mode auto = ETAS ≥140 si puissance ≥14 kW. "+etasLib(S.etas,pui);
+ if(rfr>0&&nbp>0){
+  const ci=detectCat(rfr,nbp,idf);S.cat=ci;
+  const p=plafond(CATS[ci].k,nbp,idf);
+  $("catbox").style.display="block";
+  $("catbox").innerHTML=`<div class="nom">${CATS[ci].n}</div><div class="four">${p?("RFR ≤ "+p.toLocaleString("fr-FR")+" € ("+nbp+" pers.)"):"RFR au-dessus du plafond violet ("+nbp+" pers.)"}</div>`;
  }
- renderStatic();
- if(S.cat===null||s<=0||pui<=0){$("detail").textContent="Saisissez le revenu fiscal, le département, la surface et la puissance.";return}
- const prix=+$("prix").value||0;
- const R=volumeCalc(pui,s,S.zone,S.cat,prix);
- const cum=cumacBase(pui,S.etas);
- $("res").style.display="";
- $("res").innerHTML="<div class='sous'>Prime CEE estimée"+(R.cap?" (plafonnée)":"")+"</div><div class='amount'>"+fmt(R.prime)+" €</div><div class='sous'>"+CATS[S.cat].n+" · zone "+ZONES[S.zone][0]+" · "+s+" m² · "+pui+" kW · ETAS "+etasLib(S.etas,pui)+"</div>";
- $("detail").innerHTML="Catégorie : <b>"+CATS[S.cat].n+"</b> (coefficient ×"+CATS[S.cat].coef+(CATS[S.cat].forfait?"+ forfait "+fmt(CATS[S.cat].forfait)+" kWhc":"")+")<br>"+
- "Volume cumac : <b>"+fmt(Math.round(R.v))+" kWhc</b> = "+fmt(cum)+" × "+facSurf(s)+" (surface) × "+ZONES[S.zone][1]+" (zone) × "+CATS[S.cat].coef+" + "+fmt(CATS[S.cat].forfait)+(R.cap?" → <b>plafonné à "+fmt(CATS[S.cat].plafond)+"</b>":"")+"<br>"+
- "Prix : <b>"+prix+" €/MWh cumac</b> (défaut "+defP(S.cat)+" €)<br>"+
- "Prime : "+fmt(Math.round(R.v))+" ÷ 1000 × "+prix+" = <b>"+fmt(R.prime)+" €</b>";
- $("compIntro").style.display="none";$("comp").style.display="";
- let rows="";
- for(let i=0;i<4;i++){
-  const mp=volumeCalc(pui,s,S.zone,i,defP(i)).prime;
-  rows+="<tr"+(i===S.cat?" class='cur'":"")+"><td>"+CATS[i].n+" ("+defP(i)+" €)</td><td>"+fmt(mp)+" €</td></tr>";
- }
- $("comp").innerHTML="<tr><th>Catégorie</th><th>Prime</th></tr>"+rows;
+ if(!surf||!pui||!rfr||!dept||dz===null){$("res").style.display="none";$("detail").textContent="Saisissez le revenu fiscal, le département, la surface et la puissance.";$("comp").style.display="none";return}
+ if(dz===-1){$("res").style.display="none";$("detail").textContent="Zone H1 : pas de barème Synerciel fourni (H2/H3 uniquement).";$("comp").style.display="none";return}
+ const trs=trSurf(surf),et=trEtas(pui);
+ const m=prime(S.zone,et,trs,S.cat===null?3:S.cat);
+ $("res").style.display="block";
+ $("res").innerHTML=`<div class="sous">Prime CEE Coup de pouce Chauffage (Synerciel)</div><div class="amount">${fmt(m)} €</div><div class="sous">${ZONES[S.zone][0]} · ${surf} m² · ETAS ${et===1?"≥140 %":"111-139 %"} · ${CATS[S.cat===null?3:S.cat].n}</div>`;
+ const libSurf=["moins de 70 m²","70 à moins de 90 m²","90 m² ou plus"][trs];
+ $("detail").innerHTML=`Montant issu du barème fixe <b>Synerciel du 11 au 31/12/2026</b> (BAR-TH-171) :<br>Zone <b>${ZONES[S.zone][0]}</b> · Surface <b>${libSurf}</b> · ETAS <b>${et===1?"140 % et plus":"111 à 139 %"}</b> · Catégorie <b>${CATS[S.cat===null?3:S.cat].n}</b>.<br>Remplacement d'une chaudière <b>fioul, gaz ou charbon</b> en maison individuelle. Un remplacement de PAC par une PAC ne donne droit qu'à un simple CEE (quelques centaines d'euros).`;
+ let h="<tr><th>Catégorie</th><th>Montant</th></tr>";
+ for(let i=0;i<4;i++){const v=prime(S.zone,et,trs,i);
+  h+=`<tr${S.cat===i?' class="cur"':""}><td>${CATS[i].n}</td><td>${fmt(v)} €</td></tr>`}
+ $("comp").style.display="table";$("comp").innerHTML=h;
+ $("compIntro").style.display="none";
 }
-$("prix").oninput=()=>{$("prix").dataset.autofill="no";calc()};
-$("save").onclick=()=>{if(S.cat===null)return;S.prices[S.cat]=+$("prix").value;localStorage.setItem(LS,JSON.stringify(S.prices));$("save").textContent="prix par défaut enregistré ✓";setTimeout(()=>$("save").textContent="enregistrer comme prix par défaut",2000)};
-$("reset").onclick=()=>{if(S.cat===null)return;delete S.prices[S.cat];localStorage.setItem(LS,JSON.stringify(S.prices));$("prix").dataset.autofill="";calc()};
-["rfr","nbp","dept","surf","pui"].forEach(id=>$(id).oninput=calc);
-$("copy").onclick=async()=>{
- if(S.cat===null)return;
- const s=+$("surf").value,pui=+$("pui").value,rfr=+$("rfr").value,n=+$("nbp").value,d=$("dept").value;
- const R=volumeCalc(pui,s,S.zone,S.cat,+$("prix").value||defP(S.cat));
- const txt="Prime CEE PAC air/eau (BAR-TH-171)\n"+
- "Client : "+CATS[S.cat].n+" (RFR "+fmt(rfr)+" €, "+n+" pers., dép. "+d+")\n"+
- "Logement : "+s+" m² · PAC "+pui+" kW · zone "+ZONES[S.zone][0]+"\n"+
- "ETAS : "+etasLib(S.etas,pui)+" · prix "+(+$("prix").value)+" €/MWh cumac\n"+
- "Volume cumac : "+fmt(Math.round(R.v))+" kWhc"+(R.cap?" (plafonné)":"")+"\n"+
- "Prime estimée : "+fmt(R.prime)+" €\n"+
- "Estimation indicative, en attente du barème officiel du financeur.";
- try{await navigator.clipboard.writeText(txt);$("copy").textContent="Récapitulatif copié ✓";setTimeout(()=>$("copy").textContent="Copier le récapitulatif",2000)}
- catch(e){alert(txt)}
-};
+function recap(){
+ const dept=$("dept").value.trim(),surf=$("surf").value,pui=$("pui").value;
+ const t=`Prime CEE Synerciel (barème 11-31/12/2026, BAR-TH-171) — PAC air/eau en remplacement chaudière fioul/gaz/charbon
+Département : ${dept} — Zone ${ZONES[S.zone][0]}
+Surface chauffée : ${surf} m² — Puissance : ${pui} kW — ETAS ${etasLib(S.etas,+pui)}
+Catégorie : ${S.cat!==null?CATS[S.cat].n:"(RFR non saisi)"}
+Prime : ${$("res").style.display!=="none"?$("res").querySelector(".amount").textContent:"(données incomplètes)"}`;
+ if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>{$("copy").textContent="Récapitulatif copié ✓";setTimeout(()=>$("copy").textContent="Copier le récapitulatif",2000)})}
+}
+["rfr","nbp","dept","surf","pui"].forEach(id=>$(id).addEventListener("input",calc));
+$("copy").onclick=recap;
 renderStatic();calc();
 </script>
 </body>
